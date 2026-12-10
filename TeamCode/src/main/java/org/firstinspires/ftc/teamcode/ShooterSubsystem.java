@@ -22,7 +22,6 @@ public class ShooterSubsystem {
         flywheelMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
-
     public void toggle(double presetVelocityRps) {
         enabled = !enabled;
         targetVelocityRps = enabled ? presetVelocityRps : 0.0;
