@@ -6,9 +6,9 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-@Autonomous(name = "Auton", group = "Autonomous")
+@Autonomous(name = "Blue 2", group = "Autonomous")
 @Config
-public class Auton extends LinearOpMode {
+public class Blue2 extends LinearOpMode {
 
     public static double P = 25.0;
     public static double I = 0.1;
@@ -30,26 +30,26 @@ public class Auton extends LinearOpMode {
         intake = new IntakeSubsystem(hardwareMap);
         shooter = new ShooterSubsystem(hardwareMap);
 
-        telemetry.addData("Status", "Initialized");
+        telemetry.addData("Status", "Initialized (Blue 2)");
         telemetry.update();
 
         waitForStart();
 
         if (isStopRequested()) return;
 
-        // Step 1: Shoot for 10 seconds (running flywheel, feeder, and intake simultaneously)
-        telemetry.addData("Auto Phase", "Shooting & Intaking (10s)");
+        // Step 1: Intake while moving forward
+        telemetry.addData("Auto Phase", "Intaking");
         telemetry.update();
-        shoot(FLYWHEEL_VELOCITY, 10000); // 10 seconds shooting routine
+        intakeAndDrive(1.0, 0.0, 0.3, 0.0, 1500);
 
-        // Step 2: Move forward a little bit
-        telemetry.addData("Auto Phase", "Moving forward");
+        // Step 2: Park / Move back
+        telemetry.addData("Auto Phase", "Parking");
         telemetry.update();
-        driveForTime(0.0, 0.4, 0.0, 1500); // Drive forward at 40% power for 1.5s
+        driveForTime(0.0, -0.4, 0.0, 800);
 
         // Stop all subsystems
         stopAll();
-        telemetry.addData("Status", "Complete");
+        telemetry.addData("Status", "Complete (Blue 2)");
         telemetry.update();
     }
 
@@ -62,17 +62,17 @@ public class Auton extends LinearOpMode {
             drive.drive(x, y, rx);
             idle();
         }
-            drive.stop();
+        drive.stop();
     }
 
     /**
-     * Spins up the flywheel, feeds items, and runs intake simultaneously for a specified duration.
+     * Spins up the flywheel and feeds items to shoot for a specified duration.
      */
     private void shoot(double velocityRps, long durationMs) {
         shooter.toggle(velocityRps);
 
         long startTime = System.currentTimeMillis();
-        long spinUpTime = 1000; // Allow 1 sec for flywheel spin-up before feeding & intaking
+        long spinUpTime = 1000; // Allow 1 sec for flywheel to reach target speed
 
         while (opModeIsActive() && (System.currentTimeMillis() - startTime < durationMs)) {
             shooter.update(P, I, D, F, velocityRps);
@@ -80,7 +80,6 @@ public class Auton extends LinearOpMode {
             long elapsedTime = System.currentTimeMillis() - startTime;
             if (elapsedTime > spinUpTime) {
                 shooter.setFeederPower(1.0);
-                intake.intakeIn(); // Run intake at the same time as shooter & feeder
             }
 
             telemetry.addData("Flywheel Velocity", shooter.getCurrentVelocity());
@@ -90,7 +89,6 @@ public class Auton extends LinearOpMode {
         }
 
         shooter.stop();
-        intake.stop();
     }
 
     /**
