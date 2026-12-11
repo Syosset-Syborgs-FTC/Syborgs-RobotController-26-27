@@ -5,7 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
+//USE DS 14!!!
 @Autonomous(name = "Blue 1", group = "Autonomous")
 @Config
 public class Blue1 extends LinearOpMode {
