@@ -8,7 +8,8 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 @TeleOp(name = "SyborgsTeleOp")
 @Config
-public class SyborgsTeleOp extends OpMode {
+public class
+SyborgsTeleOp extends OpMode {
 
     public static double P = 25.0;
     public static double I = 0.1;

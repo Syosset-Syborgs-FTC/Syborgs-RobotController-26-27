@@ -22,6 +22,9 @@ public class ShooterSubsystem {
         flywheelMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
     public void toggle(double presetVelocityRps) {
         enabled = !enabled;
         targetVelocityRps = enabled ? presetVelocityRps : 0.0;
@@ -37,16 +40,20 @@ public class ShooterSubsystem {
     public void setFeederPower(double power) {
         feeder.setPower(power);
     }
-
-    public void update(double p, double i, double d, double f, double presetVelocityRps) {
+    public void update(double presetVelocityRps) {
         if (enabled) {
             targetVelocityRps = presetVelocityRps;
         }
+        flywheelMotor.setVelocity(enabled ? targetVelocityRps * TICKS_PER_REV : 0.0);
+
+    }
+    public void update(double p, double i, double d, double f, double presetVelocityRps) {
+
         flywheelMotor.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
                 new PIDFCoefficients(p, i, d, f)
         );
-        flywheelMotor.setVelocity(enabled ? targetVelocityRps * TICKS_PER_REV : 0.0);
+        update(presetVelocityRps);
     }
 
     public double getTargetVelocity() {
