@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 //USE DS 14!!!
 @Autonomous(name = "Blue 1", group = "Autonomous")
 @Config
@@ -33,21 +34,29 @@ public class Blue1 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Blue 1)");
         telemetry.update();
 
+        double shot_speed = 46;
         waitForStart();
+        ElapsedTime t = new ElapsedTime();
+        t.reset();
+        shooter.setTargetVelocity(shot_speed);
 
-        if (isStopRequested()) return;
+        while (opModeIsActive() && t.seconds() < 6) {
+            shooter.setEnabled(true);
+            shooter.update(shot_speed);
+            idle();
+        }
+        t.reset();
+        while (opModeIsActive() && t.seconds() < 6) {
+            shooter.setFeederPower(0.8);
+            shooter.update(shot_speed);
+            idle();
+        }
+        shooter.stop();
 
-        // Step 1: Intake while moving forward
-        telemetry.addData("Auto Phase", "Intaking");
-        telemetry.update();
-        intakeAndDrive(1.0, 0.0, 0.3, 0.0, 1500);
-
-        // Step 2: Park / Move back
         telemetry.addData("Auto Phase", "Parking");
         telemetry.update();
-        driveForTime(0.0, -0.4, 0.0, 800);
+        driveForTime(-0.4, -0, 0.0, 1000);
 
-        // Stop all subsystems
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
         telemetry.update();

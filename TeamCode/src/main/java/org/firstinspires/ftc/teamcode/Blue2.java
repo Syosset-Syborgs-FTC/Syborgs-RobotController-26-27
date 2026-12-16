@@ -33,10 +33,17 @@ public class Blue2 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized (Blue 2)");
         telemetry.update();
-        double shot_speed = 46
-                ;
+        double shot_speed = 46;
+
         waitForStart();
         ElapsedTime t = new ElapsedTime();
+        t.reset();
+        telemetry.addData("Auto Phase", "Waiting 15s");
+        telemetry.update();
+        while (opModeIsActive() && t.seconds() < 15) {
+            idle();
+        }
+
         t.reset();
         shooter.setTargetVelocity(shot_speed);
 
@@ -55,7 +62,8 @@ public class Blue2 extends LinearOpMode {
 
         telemetry.addData("Auto Phase", "Parking");
         telemetry.update();
-        driveForTime(-0.4, -0.14, 0.0, 2800);
+        driveForTime(-0.2, 0.0, 0.0, 500);
+        driveForTime(-0.2, -0.14, 0.0, 2800);
 
 
         stopAll();

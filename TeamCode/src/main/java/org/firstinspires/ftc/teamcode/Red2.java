@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "Red 2", group = "Autonomous")
 @Config
@@ -33,21 +34,37 @@ public class Red2 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Red 2)");
         telemetry.update();
 
+        double shot_speed = 46;
         waitForStart();
-
-        if (isStopRequested()) return;
-
-        // Step 1: Intake while moving forward
-        telemetry.addData("Auto Phase", "Intaking");
+        ElapsedTime t = new ElapsedTime();
+        t.reset();
+        telemetry.addData("Auto Phase", "Waiting 15s");
         telemetry.update();
-        intakeAndDrive(1.0, 0.0, 0.3, 0.0, 1500);
+        while (opModeIsActive() && t.seconds() < 15) {
+            idle();
+        }
 
-        // Step 2: Park / Move back
+        t.reset();
+        shooter.setTargetVelocity(shot_speed);
+
+        while (opModeIsActive() && t.seconds() < 6) {
+            shooter.setEnabled(true);
+            shooter.update(shot_speed);
+            idle();
+        }
+        t.reset();
+        while (opModeIsActive() && t.seconds() < 6) {
+            shooter.setFeederPower(0.8);
+            shooter.update(shot_speed);
+            idle();
+        }
+        shooter.stop();
+
         telemetry.addData("Auto Phase", "Parking");
         telemetry.update();
-        driveForTime(0.0, -0.4, 0.0, 800);
+        driveForTime(-0.2, 0.0, 0.0, 500);
+        driveForTime(-0.2, -0.14, 0.0, 2800);
 
-        // Stop all subsystems
         stopAll();
         telemetry.addData("Status", "Complete (Red 2)");
         telemetry.update();
