@@ -33,7 +33,7 @@ public class Blue2 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized (Blue 2)");
         telemetry.update();
-        double shot_speed = 46;
+        double shot_speed = 40;
 
         waitForStart();
         ElapsedTime t = new ElapsedTime();

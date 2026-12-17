@@ -34,15 +34,16 @@ public class Red2 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Red 2)");
         telemetry.update();
 
-        double shot_speed = 46;
+        double shot_speed = 40;
         waitForStart();
         ElapsedTime t = new ElapsedTime();
         t.reset();
-        telemetry.addData("Auto Phase", "Waiting 15s");
-        telemetry.update();
-        while (opModeIsActive() && t.seconds() < 15) {
-            idle();
-        }
+
+//        telemetry.addData("Auto Phase", "Waiting 15s");
+//        telemetry.update();
+//        while (opModeIsActive() && t.seconds() < 15) {
+//            idle();
+//        }
 
         t.reset();
         shooter.setTargetVelocity(shot_speed);
