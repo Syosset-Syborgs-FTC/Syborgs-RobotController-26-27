@@ -33,37 +33,70 @@ public class Blue2 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized (Blue 2)");
         telemetry.update();
-        double shot_speed = 40;
+        double shot_speed = 41.5;
 
         waitForStart();
         ElapsedTime t = new ElapsedTime();
-        t.reset();
-        telemetry.addData("Auto Phase", "Waiting 15s");
+
+        // Step 1: Wait phase (1s)
+        telemetry.addData("Auto Phase", "Waiting");
         telemetry.update();
-        while (opModeIsActive() && t.seconds() < 15) {
+        t.reset();
+        while (opModeIsActive() && t.seconds() < 1) {
             idle();
         }
 
-        t.reset();
+        // Step 2: Flywheel ramp-up phase (4s, Feeder OFF)
+        telemetry.addData("Auto Phase", "Ramping Up Flywheel");
+        telemetry.update();
+        shooter.setEnabled(true);
         shooter.setTargetVelocity(shot_speed);
-
-        while (opModeIsActive() && t.seconds() < 6) {
-            shooter.setEnabled(true);
-            shooter.update(shot_speed);
+        shooter.setFeederPower(0.0);
+        t.reset();
+        while (opModeIsActive() && t.seconds() < 4) {
+            shooter.update(P, I, D, F, shot_speed);
             idle();
         }
+
+        // Step 3: Shooting phase with anti-jam feeder (15s total)
+        // Pattern: 2.0s forward (+1.0), 0.5s reverse (-1.0) to clear jams
+        // In the last 10 seconds (from t = 5.0s to 15.0s), shake in place to dislodge stuck elements
+        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder & Shaking");
+        telemetry.update();
         t.reset();
-        while (opModeIsActive() && t.seconds() < 6) {
-            shooter.setFeederPower(0.8);
-            shooter.update(shot_speed);
+        while (opModeIsActive() && t.seconds() < 15.0) {
+            double currentSec = t.seconds();
+
+            // Feeder cycle: 2.0s forward, 0.5s reverse
+            double cycleTime = currentSec % 2.5;
+            if (cycleTime < 2.0) {
+                shooter.setFeederPower(1.0);  // Feed forward for 2.0s
+            } else {
+                shooter.setFeederPower(-1.0); // Reverse for 0.5s to unjam
+            }
+            shooter.update(P, I, D, F, shot_speed);
+
+            // Shaking in place during the last 10 seconds (5.0s to 15.0s)
+            if (currentSec >= 5.0) {
+                shakeDrive(0.15, 0.2, currentSec);
+            } else {
+                drive.stop();
+            }
+
             idle();
         }
         shooter.stop();
+        drive.stop();
 
-        telemetry.addData("Auto Phase", "Parking");
+        // Step 4: Move FORWARD ~2 feet (negative Y is forward on this robot)
+        telemetry.addData("Auto Phase", "Moving Forward ~2ft");
         telemetry.update();
-        driveForTime(-0.2, 0.0, 0.0, 500);
-        driveForTime(-0.2, -0.14, 0.0, 2800);
+        driveForTime(0.0, -0.35, 0.0, 1200);
+
+        // Step 5: Move straight LEFT for ~4 seconds into the park (negative X is left)
+        telemetry.addData("Auto Phase", "Parking (Strafe Left)");
+        telemetry.update();
+        driveForTime(-0.3, 0.0, 0.0, 4000);
 
 
         stopAll();
@@ -81,6 +114,15 @@ public class Blue2 extends LinearOpMode {
             idle();
         }
         drive.stop();
+    }
+
+    /**
+     * Drives with a small back-and-forth oscillation to shake the robot in place without net movement.
+     */
+    private void shakeDrive(double power, double periodSec, double currentSec) {
+        double cycle = currentSec % periodSec;
+        double yDrive = (cycle < (periodSec / 2.0)) ? power : -power;
+        drive.drive(0.0, yDrive, 0.0);
     }
 
     /**
@@ -115,7 +157,6 @@ public class Blue2 extends LinearOpMode {
     private void intakeAndDrive(double intakePower, double x, double y, double rx, long durationMs) {
         long startTime = System.currentTimeMillis();
         intake.setPower(intakePower);
-
         while (opModeIsActive() && (System.currentTimeMillis() - startTime < durationMs)) {
             drive.drive(x, y, rx);
             idle();

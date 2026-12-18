@@ -38,24 +38,39 @@ public class Blue1 extends LinearOpMode {
         waitForStart();
         ElapsedTime t = new ElapsedTime();
         t.reset();
-        shooter.setTargetVelocity(shot_speed);
 
-        while (opModeIsActive() && t.seconds() < 6) {
-            shooter.setEnabled(true);
-            shooter.update(shot_speed);
+        // Step 1: Flywheel ramp-up phase (4s, Feeder OFF)
+        telemetry.addData("Auto Phase", "Ramping Up Flywheel");
+        telemetry.update();
+        shooter.setEnabled(true);
+        shooter.setTargetVelocity(shot_speed);
+        shooter.setFeederPower(0.0);
+        t.reset();
+        while (opModeIsActive() && t.seconds() < 4) {
+            shooter.update(P, I, D, F, shot_speed);
             idle();
         }
+
+        // Step 2: Shooting phase with anti-jam feeder (15s total)
+        // Pattern: 2.0s forward (+1.0), 0.5s reverse (-1.0) to clear jams
+        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder");
+        telemetry.update();
         t.reset();
-        while (opModeIsActive() && t.seconds() < 6) {
-            shooter.setFeederPower(0.8);
-            shooter.update(shot_speed);
+        while (opModeIsActive() && t.seconds() < 15) {
+            double cycleTime = t.seconds() % 2.5;
+            if (cycleTime < 2.0) {
+                shooter.setFeederPower(1.0);  // Feed forward for 2.0s
+            } else {
+                shooter.setFeederPower(-1.0); // Reverse for 0.5s to unjam
+            }
+            shooter.update(P, I, D, F, shot_speed);
             idle();
         }
         shooter.stop();
 
         telemetry.addData("Auto Phase", "Parking");
         telemetry.update();
-        driveForTime(-0.4, -0, 0.0, 1000);
+        driveForTime(-0.4, 0.0, 0.0, 1000);
 
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
