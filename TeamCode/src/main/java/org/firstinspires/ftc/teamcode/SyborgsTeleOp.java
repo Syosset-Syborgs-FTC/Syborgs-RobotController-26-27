@@ -5,11 +5,11 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 @TeleOp(name = "SyborgsTeleOp")
 @Config
-public class
-SyborgsTeleOp extends OpMode {
+public class SyborgsTeleOp extends OpMode {
 
     public static double P = 25.0;
     public static double I = 0.1;
@@ -20,6 +20,9 @@ SyborgsTeleOp extends OpMode {
     private DriveSubsystem drive;
     private IntakeSubsystem intake;
     private ShooterSubsystem shooter;
+
+    private final ElapsedTime jiggleTimer = new ElapsedTime();
+    private boolean isJiggling = false;
 
     @Override
     public void init() {
@@ -41,10 +44,28 @@ SyborgsTeleOp extends OpMode {
     }
 
     private void updateDrive() {
-        double y = -gamepad1.left_stick_y;
-        double x = gamepad1.left_stick_x;
-        double rx = gamepad1.right_stick_x;
-        drive.drive(x, y, rx);
+        if (gamepad1.b) {
+            isJiggling = true;
+            jiggleTimer.reset();
+        }
+
+        if (isJiggling) {
+            if (jiggleTimer.seconds() < 1.5) {
+                double periodSec = 0.25;
+                double cycle = jiggleTimer.seconds() % periodSec;
+                double yDrive = (cycle < (periodSec / 2.0)) ? 0.28 : -0.28;
+                drive.drive(0.0, yDrive, 0.0);
+            } else {
+                isJiggling = false;
+            }
+        }
+
+        if (!isJiggling) {
+            double y = -gamepad1.left_stick_y;
+            double x = gamepad1.left_stick_x;
+            double rx = gamepad1.right_stick_x;
+            drive.drive(x, y, rx);
+        }
     }
 
     private void updateIntakeAndFeeder() {

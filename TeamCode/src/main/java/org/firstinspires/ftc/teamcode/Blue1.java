@@ -34,10 +34,9 @@ public class Blue1 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Blue 1)");
         telemetry.update();
 
-        double shot_speed = 40;
+        double shot_speed = 41.5;
         waitForStart();
         ElapsedTime t = new ElapsedTime();
-        t.reset();
 
         // Step 1: Flywheel ramp-up phase (4s, Feeder OFF)
         telemetry.addData("Auto Phase", "Ramping Up Flywheel");
@@ -51,26 +50,45 @@ public class Blue1 extends LinearOpMode {
             idle();
         }
 
-        // Step 2: Shooting phase with anti-jam feeder (15s total)
+        // Step 2: Shooting phase with anti-jam feeder & shaking (15s total)
         // Pattern: 2.0s forward (+1.0), 0.5s reverse (-1.0) to clear jams
-        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder");
+        // In the last 10 seconds (from t = 5.0s to 15.0s), shake in place to dislodge stuck elements
+        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder & Shaking");
         telemetry.update();
         t.reset();
-        while (opModeIsActive() && t.seconds() < 15) {
-            double cycleTime = t.seconds() % 2.5;
+        while (opModeIsActive() && t.seconds() < 15.0) {
+            double currentSec = t.seconds();
+
+            // Feeder cycle: 2.0s forward, 0.5s reverse
+            double cycleTime = currentSec % 2.5;
             if (cycleTime < 2.0) {
                 shooter.setFeederPower(1.0);  // Feed forward for 2.0s
             } else {
                 shooter.setFeederPower(-1.0); // Reverse for 0.5s to unjam
             }
             shooter.update(P, I, D, F, shot_speed);
+
+            // Shaking in place during the last 10 seconds (5.0s to 15.0s)
+            if (currentSec >= 5.0) {
+                shakeDrive(0.28, 0.25, currentSec);
+            } else {
+                drive.stop();
+            }
+
             idle();
         }
         shooter.stop();
+        drive.stop();
 
-        telemetry.addData("Auto Phase", "Parking");
+        // Step 3: Move towards -y and x at 45 degree angle for a short time (-y = -0.15)
+        telemetry.addData("Auto Phase", "Parking Phase 1 (45° Diagonal)");
         telemetry.update();
-        driveForTime(-0.4, 0.0, 0.0, 1000);
+        driveForTime(-0.15, -0.15, 0.0, 800);
+
+        // Step 4: Strafe towards x and -y at higher speed for longer (-y = -0.15)
+        telemetry.addData("Auto Phase", "Parking Phase 2 (Fast Strafe)");
+        telemetry.update();
+        driveForTime(-0.4, -0.15, 0.0, 2800);
 
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
@@ -87,6 +105,15 @@ public class Blue1 extends LinearOpMode {
             idle();
         }
         drive.stop();
+    }
+
+    /**
+     * Drives with a small back-and-forth oscillation to shake the robot in place without net movement.
+     */
+    private void shakeDrive(double power, double periodSec, double currentSec) {
+        double cycle = currentSec % periodSec;
+        double yDrive = (cycle < (periodSec / 2.0)) ? power : -power;
+        drive.drive(0.0, yDrive, 0.0);
     }
 
     /**

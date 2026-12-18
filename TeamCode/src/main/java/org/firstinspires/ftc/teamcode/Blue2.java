@@ -91,12 +91,12 @@ public class Blue2 extends LinearOpMode {
         // Step 4: Move FORWARD ~2 feet (negative Y is forward on this robot)
         telemetry.addData("Auto Phase", "Moving Forward ~2ft");
         telemetry.update();
-        driveForTime(0.0, -0.35, 0.0, 1200);
+        driveForTime(0.0, -0.4, 0.0, 1200);
 
         // Step 5: Move straight LEFT for ~4 seconds into the park (negative X is left)
         telemetry.addData("Auto Phase", "Parking (Strafe Left)");
         telemetry.update();
-        driveForTime(-0.3, 0.0, 0.0, 4000);
+        driveForTime(-0.4, 0.0, 0.0, 4000);
 
 
         stopAll();
@@ -121,7 +121,7 @@ public class Blue2 extends LinearOpMode {
      */
     private void shakeDrive(double power, double periodSec, double currentSec) {
         double cycle = currentSec % periodSec;
-        double yDrive = (cycle < (periodSec / 2.0)) ? power : -power;
+        double yDrive = (cycle < (periodSec / 3.0)) ? power : -power;
         drive.drive(0.0, yDrive, 0.0);
     }
 

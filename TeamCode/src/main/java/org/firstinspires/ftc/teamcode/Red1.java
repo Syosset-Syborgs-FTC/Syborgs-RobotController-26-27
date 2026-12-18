@@ -68,12 +68,17 @@ public class Red1 extends LinearOpMode {
         }
         shooter.stop();
 
-        telemetry.addData("Auto Phase", "Parking");
+        telemetry.addData("Auto Phase", "Parking Phase 1 (45° Diagonal)");
         telemetry.update();
-        driveForTime(-0.4, -0.14, 0.0, 2800);
+        driveForTime(-0.15, 0.15, 0.0, 800);
+
+        // Step 4: Strafe towards x and -y at higher speed for longer (-y = -0.15)
+        telemetry.addData("Auto Phase", "Parking Phase 2 (Fast Strafe)");
+        telemetry.update();
+        driveForTime(-0.4, 0.15, 0.0, 2800);
 
         stopAll();
-        telemetry.addData("Status", "Complete (Red 1)");
+        telemetry.addData("Status", "Complete (Blue 1)");
         telemetry.update();
     }
 
