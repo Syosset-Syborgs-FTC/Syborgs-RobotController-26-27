@@ -44,7 +44,7 @@ public class Red2 extends LinearOpMode {
         t.reset();
         while (opModeIsActive() && t.seconds() < 1) {
             idle();
-        }
+        }//delay
 
         // Step 2: Flywheel ramp-up phase (4s, Feeder OFF)
         telemetry.addData("Auto Phase", "Ramping Up Flywheel");
@@ -91,12 +91,12 @@ public class Red2 extends LinearOpMode {
         // Step 4: Move FORWARD ~2 feet (negative Y is forward on this robot)
         telemetry.addData("Auto Phase", "Moving Forward ~2ft");
         telemetry.update();
-        driveForTime(0.4, 0.0, 0.0, 1200);
+        driveForTime(0.0, -0.4, 0.0, 1200);
 
         // Step 5: Move straight LEFT for ~4 seconds into the park (negative X is left)
         telemetry.addData("Auto Phase", "Parking (Strafe Left)");
         telemetry.update();
-        driveForTime(0.0, 0.4, 0.0, 4000);
+        driveForTime(0.4, 0.0, 0.0, 4000);
 
 
         stopAll();

@@ -42,7 +42,7 @@ public class Forward extends LinearOpMode {
         //driveForTime(0.2, 0.0, 0.0, 1500);
         //<- RED
 
-        driveForTime(-0.2, 0.0, 0.0, 1500);
+        driveForTime(-0.2, 0.0, 0.0, 800);
         //<-BLUE
 
         stopAll();

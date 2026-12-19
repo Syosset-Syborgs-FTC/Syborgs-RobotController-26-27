@@ -38,13 +38,13 @@ public class Blue2 extends LinearOpMode {
         waitForStart();
         ElapsedTime t = new ElapsedTime();
 
-        // Step 1: Wait phase (1s)
+        // Step 1: Wait phase (11s: 10s delay + original 1s wait)
         telemetry.addData("Auto Phase", "Waiting");
         telemetry.update();
         t.reset();
-        while (opModeIsActive() && t.seconds() < 1) {
+        while (opModeIsActive() && t.seconds() < 11) {
             idle();
-        }
+        } //<- delay
 
         // Step 2: Flywheel ramp-up phase (4s, Feeder OFF)
         telemetry.addData("Auto Phase", "Ramping Up Flywheel");
@@ -91,7 +91,7 @@ public class Blue2 extends LinearOpMode {
         // Step 4: Move FORWARD ~2 feet (negative Y is forward on this robot)
         telemetry.addData("Auto Phase", "Moving Forward ~2ft");
         telemetry.update();
-        driveForTime(0.0, -0.4, 0.0, 1200);
+        driveForTime(0.0, 0.4, 0.0, 1200);
 
         // Step 5: Move straight LEFT for ~4 seconds into the park (negative X is left)
         telemetry.addData("Auto Phase", "Parking (Strafe Left)");
