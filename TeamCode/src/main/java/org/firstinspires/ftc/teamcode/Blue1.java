@@ -34,7 +34,7 @@ public class Blue1 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Blue 1)");
         telemetry.update();
 
-        double shot_speed = 41.5;
+        double shot_speed = 42.0;
         waitForStart();
         ElapsedTime t = new ElapsedTime();
 
@@ -83,7 +83,10 @@ public class Blue1 extends LinearOpMode {
         // Step 3: Move towards -y and x at 45 degree angle for a short time (-y = -0.15)
         telemetry.addData("Auto Phase", "Parking Phase 1 (45° Diagonal)");
         telemetry.update();
-        driveForTime(0.0, -0.6, 0.0, 1600);
+        driveForTime(-0.6, -0.3, 0.0, 1600);
+        telemetry.addData("Auto Phase", "Parking (Strafe Left)");
+        telemetry.update();
+        driveForTime(-0.05, -0.4, 0.0, 3800);
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
         telemetry.update();

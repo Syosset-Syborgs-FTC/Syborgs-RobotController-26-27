@@ -10,25 +10,15 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 @Config
 public class Forward extends LinearOpMode {
 
-    public static double P = 25.0;
-    public static double I = 0.1;
-    public static double D = 0.0;
-    public static double F = 14.45;
-
     private DriveSubsystem drive;
-    private IntakeSubsystem intake;
-    private ShooterSubsystem shooter;
 
     @Override
     public void runOpMode() {
         // Telemetry setup with FTC Dashboard support
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        // Initialize hardware subsystems
+        // Initialize drive subsystem only
         drive = new DriveSubsystem(hardwareMap);
-        intake = new IntakeSubsystem(hardwareMap);
-        shooter = new ShooterSubsystem(hardwareMap);
-        shooter.setPIDF(P, I, D, F);
 
         telemetry.addData("Status", "Initialized (Forward)");
         telemetry.update();
@@ -38,18 +28,16 @@ public class Forward extends LinearOpMode {
         telemetry.addData("Auto Phase", "Moving Forward");
         telemetry.update();
 
+        driveForTime(0.0, 0.6, 0.0, 600);
 
-        //driveForTime(0.2, 0.0, 0.0, 1500);
-        //<- RED
-
-        driveForTime(-0.2, 0.0, 0.0, 800);
-        //<-BLUE
-
-        stopAll();
+        drive.stop();
         telemetry.addData("Status", "Complete (Forward)");
         telemetry.update();
     }
-
+    //y = intake front
+    //-y = intake back
+    //x = right intake
+    //-x = right intake
     /**
      * Drives for a specified duration in milliseconds.
      */
@@ -60,14 +48,5 @@ public class Forward extends LinearOpMode {
             idle();
         }
         drive.stop();
-    }
-
-    /**
-     * Stops all hardware subsystems.
-     */
-    private void stopAll() {
-        drive.stop();
-        intake.stop();
-        shooter.stop();
     }
 }

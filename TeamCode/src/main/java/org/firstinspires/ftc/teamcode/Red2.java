@@ -33,7 +33,7 @@ public class Red2 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized (Red 2)");
         telemetry.update();
-        double shot_speed = 41.5;
+        double shot_speed = 42.0;
 
         waitForStart();
         ElapsedTime t = new ElapsedTime();

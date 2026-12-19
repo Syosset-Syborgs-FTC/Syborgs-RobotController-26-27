@@ -34,7 +34,7 @@ public class Red1 extends LinearOpMode {
         telemetry.addData("Status", "Initialized (Red 1)");
         telemetry.update();
 
-        double shot_speed = 40;
+        double shot_speed = 42.0;
         waitForStart();
         ElapsedTime t = new ElapsedTime();
         t.reset();
@@ -70,7 +70,10 @@ public class Red1 extends LinearOpMode {
 
         telemetry.addData("Auto Phase", "Parking Phase 1 (45° Diagonal)");
         telemetry.update();
-        driveForTime(0.0, 0.6, 0.0, 1600);
+        driveForTime(0.0, -0.4, 0.0, 700);
+        telemetry.addData("Auto Phase", "Parking (Strafe Left)");
+        telemetry.update();
+        driveForTime(0.05, 0.6, 0.0, 4000); //test if x is left or right and if -x is left or right
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
         telemetry.update();
