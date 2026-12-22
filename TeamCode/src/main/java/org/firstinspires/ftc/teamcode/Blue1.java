@@ -50,10 +50,9 @@ public class Blue1 extends LinearOpMode {
             idle();
         }
 
-        // Step 2: Shooting phase with anti-jam feeder & shaking (15s total)
+        // Step 2: Shooting phase with anti-jam feeder (15s total)
         // Pattern: 2.0s forward (+1.0), 0.5s reverse (-1.0) to clear jams
-        // In the last 10 seconds (from t = 5.0s to 15.0s), shake in place to dislodge stuck elements
-        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder & Shaking");
+        telemetry.addData("Auto Phase", "Shooting with Anti-Jam Feeder");
         telemetry.update();
         t.reset();
         while (opModeIsActive() && t.seconds() < 15.0) {
@@ -68,25 +67,20 @@ public class Blue1 extends LinearOpMode {
             }
             shooter.update(P, I, D, F, shot_speed);
 
-            // Shaking in place during the last 10 seconds (5.0s to 15.0s)
-            if (currentSec >= 5.0) {
-                shakeDrive(0.28, 0.25, currentSec);
-            } else {
-                drive.stop();
-            }
-
             idle();
         }
         shooter.stop();
         drive.stop();
 
-        // Step 3: Move towards -y and x at 45 degree angle for a short time (-y = -0.15)
-        telemetry.addData("Auto Phase", "Parking Phase 1 (45° Diagonal)");
+        // Step 3: Move forward for 800ms (positive y = intake front)
+        telemetry.addData("Auto Phase", "Moving Forward");
         telemetry.update();
-        driveForTime(-0.6, -0.3, 0.0, 1600);
-        telemetry.addData("Auto Phase", "Parking (Strafe Left)");
+        driveForTime(0.0, 0.4, 0.0, 400);
+
+        // Step 4: Move right for 800ms (positive x = intake right)
+        telemetry.addData("Auto Phase", "Moving Right");
         telemetry.update();
-        driveForTime(-0.05, -0.4, 0.0, 3800);
+        driveForTime(0.4, 0.0, 0.0, 1800);
         stopAll();
         telemetry.addData("Status", "Complete (Blue 1)");
         telemetry.update();
